@@ -234,7 +234,7 @@ public class GraphQLMutationService {
             .sequence(requestedSequence.get())
             .ownerRequested(false)
             .viewerRequested(StringUtils.isEmpty(clientIp) ? "" : clientIp)
-            .via(requestVia(existingShow, locationCode))
+            .via(requestVia(existingShow, locationCode, clientIp))
             .position(Math.toIntExact(leaderSequence.isPresent() ? nextPosition + 1 : nextPosition))
             .build();
         // #175 — the stats-excluded list is documented as covering requests
@@ -244,7 +244,7 @@ public class GraphQLMutationService {
             .dateTime(LocalDateTime.now())
             .name(requestedSequence.get().getName())
             .viewerId(viewerId)
-            .via(requestVia(existingShow, locationCode))
+            .via(requestVia(existingShow, locationCode, clientIp))
             .build();
 
         if (leaderSequence.isPresent()) {
@@ -328,7 +328,7 @@ public class GraphQLMutationService {
                 .sequence(sequencesInGroup.get(i))
                 .ownerRequested(false)
                 .viewerRequested(StringUtils.isEmpty(clientIp) ? "" : clientIp)
-                .via(requestVia(existingShow, locationCode))
+                .via(requestVia(existingShow, locationCode, clientIp))
                 .position(Math.toIntExact(startPosition + i))
                 .build();
             requests.add(request);
@@ -339,7 +339,7 @@ public class GraphQLMutationService {
               .dateTime(LocalDateTime.now())
               .name(requestedSequenceGroup.get().getName())
               .viewerId(viewerId)
-              .via(requestVia(existingShow, locationCode))
+              .via(requestVia(existingShow, locationCode, clientIp))
               .build();
 
           // Batched write: single DB call for all requests and stat
@@ -844,11 +844,22 @@ public class GraphQLMutationService {
   // interactions are kept out of statistics. Null/empty list = nobody excluded.
   /**
    * How an accepted request passed the location check, for the jukebox stat:
-   * GPS or CODE, or null when the check is off. Mirrors GeofenceRule: on a
-   * GEO_OR_CODE show an entered code is what was checked.
+   * GPS or CODE, IP for a location-exempt IP (e.g. free WiFi at the show), or
+   * null when the check is off. Mirrors GeofenceRule: an exempt IP wins, and on
+   * a GEO_OR_CODE show an entered code is what was checked.
    */
   static String requestVia(Show show, Integer locationCode) {
+    return requestVia(show, locationCode, null);
+  }
+
+  static String requestVia(Show show, Integer locationCode, String ip) {
     LocationCheckMethod method = show.getPreferences() == null ? null : show.getPreferences().getLocationCheckMethod();
+    if (method == null || method == LocationCheckMethod.NONE) {
+      return null;
+    }
+    if (ip != null && IpMatcher.matchesAny(show.getPreferences().getLocationExemptIps(), ip)) {
+      return "IP";
+    }
     if (method == LocationCheckMethod.GEO) {
       return "GPS";
     }

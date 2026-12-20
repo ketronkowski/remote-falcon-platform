@@ -34,4 +34,14 @@ public record EvaluationContext(Show show, String ip, String viewerId, Float lat
     // Entries may be single addresses, CIDR blocks or ranges (#175).
     return IpMatcher.matchesAny(show.getPreferences().getVotingExemptIps(), ip);
   }
+
+  /**
+   * True when this IP is on the show's location-exempt allowlist (e.g. the
+   * public IP of free WiFi at the show), so it passes the location check
+   * without GPS or a code.
+   */
+  public boolean locationExempt() {
+    var preferences = show.getPreferences();
+    return preferences != null && IpMatcher.matchesAny(preferences.getLocationExemptIps(), ip);
+  }
 }
