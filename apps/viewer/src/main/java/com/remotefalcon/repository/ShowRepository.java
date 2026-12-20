@@ -108,6 +108,8 @@ public class ShowRepository implements PanacheMongoRepository<Show> {
                 "showToken",               // Sensitive authentication token
                 "preferences.locationCode", // Checked server-side by GeofenceRule;
                                            // sending it would let anyone read it
+                "preferences.locationExemptIps", // The show's own public IP;
+                                           // checked server-side by GeofenceRule
                 "email",                   // Sensitive PII
                 "password",                // Sensitive
                 "lastLoginIp",             // Sensitive field

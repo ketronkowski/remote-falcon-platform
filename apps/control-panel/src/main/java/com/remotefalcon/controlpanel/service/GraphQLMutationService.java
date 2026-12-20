@@ -442,6 +442,7 @@ public class GraphQLMutationService {
             preferences.setBlockedViewerIps(retainUsableIpRules(preferences.getBlockedViewerIps()));
             preferences.setVotingExemptIps(retainUsableIpRules(preferences.getVotingExemptIps()));
             preferences.setStatsExcludedIps(retainUsableIpRules(preferences.getStatsExcludedIps()));
+            preferences.setLocationExemptIps(retainUsableIpRules(preferences.getLocationExemptIps()));
 
             // Capability-URL token for the public Wrapped page. Generated
             // server-side on the wrappedPublic null/false -> true transition

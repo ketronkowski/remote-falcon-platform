@@ -71,6 +71,7 @@ const InteractionSettings = () => {
     nightlyPlayLimit: show?.preferences?.nightlyPlayLimit ?? 0,
     blockedViewerIps: show?.preferences?.blockedViewerIps || [],
     statsExcludedIps: show?.preferences?.statsExcludedIps || [],
+    locationExemptIps: show?.preferences?.locationExemptIps || [],
     additionalGpsLocations: show?.preferences?.additionalGpsLocations || []
   });
 
@@ -87,6 +88,7 @@ const InteractionSettings = () => {
       nightlyPlayLimit: show?.preferences?.nightlyPlayLimit ?? 0,
       blockedViewerIps: show?.preferences?.blockedViewerIps || [],
       statsExcludedIps: show?.preferences?.statsExcludedIps || [],
+      locationExemptIps: show?.preferences?.locationExemptIps || [],
       additionalGpsLocations: show?.preferences?.additionalGpsLocations || []
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -603,6 +605,29 @@ const InteractionSettings = () => {
                             Add Location
                           </Button>
                         </Stack>
+                      </Grid>
+                    </Grid>
+                  </CardActions>
+                  <Divider />
+                  <CardActions>
+                    <Grid container alignItems="center" justifyContent="space-between" spacing={2}>
+                      <Grid item xs={12} md={6} lg={4} ml={4}>
+                        <Stack direction="row" spacing={2} pb={1}>
+                          <Typography variant="h4">On-Site Networks</Typography>
+                        </Stack>
+                        <Typography component="div" variant="caption">
+                          Viewers whose public IP matches one of these may request or vote without sharing their location, e.g. a free WiFi
+                          network at your show. Enter your show&apos;s public IP address (what the internet sees, not a 192.168 address).
+                          Accepts a single address, a CIDR block (203.0.113.0/24), or a range (203.0.113.10-203.0.113.40). After entering
+                          an address, press enter.
+                        </Typography>
+                      </Grid>
+                      <Grid item xs={12} md={6} lg={4}>
+                        <IpListField
+                          label="On-site IPs"
+                          value={values.locationExemptIps}
+                          onChange={(v) => setValues((prev) => ({ ...prev, locationExemptIps: v }))}
+                        />
                       </Grid>
                     </Grid>
                   </CardActions>

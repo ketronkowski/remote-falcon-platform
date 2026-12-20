@@ -234,7 +234,7 @@ public class GraphQLMutationService {
             .sequence(requestedSequence.get())
             .ownerRequested(false)
             .viewerRequested(StringUtils.isEmpty(clientIp) ? "" : clientIp)
-            .via(requestVia(existingShow, locationCode))
+            .via(requestVia(existingShow, locationCode, clientIp))
             .position(Math.toIntExact(leaderSequence.isPresent() ? nextPosition + 1 : nextPosition))
             .build();
         // #175 — the stats-excluded list is documented as covering requests
@@ -244,7 +244,7 @@ public class GraphQLMutationService {
             .dateTime(LocalDateTime.now())
             .name(requestedSequence.get().getName())
             .viewerId(viewerId)
-            .via(requestVia(existingShow, locationCode))
+            .via(requestVia(existingShow, locationCode, clientIp))
             .build();
 
         if (leaderSequence.isPresent()) {
@@ -328,7 +328,7 @@ public class GraphQLMutationService {
                 .sequence(sequencesInGroup.get(i))
                 .ownerRequested(false)
                 .viewerRequested(StringUtils.isEmpty(clientIp) ? "" : clientIp)
-                .via(requestVia(existingShow, locationCode))
+                .via(requestVia(existingShow, locationCode, clientIp))
                 .position(Math.toIntExact(startPosition + i))
                 .build();
             requests.add(request);
@@ -339,7 +339,7 @@ public class GraphQLMutationService {
               .dateTime(LocalDateTime.now())
               .name(requestedSequenceGroup.get().getName())
               .viewerId(viewerId)
-              .via(requestVia(existingShow, locationCode))
+              .via(requestVia(existingShow, locationCode, clientIp))
               .build();
 
           // Batched write: single DB call for all requests and stat
@@ -848,15 +848,27 @@ public class GraphQLMutationService {
    * GEO_OR_CODE show an entered code is what was checked.
    */
   static String requestVia(Show show, Integer locationCode) {
+    return requestVia(show, locationCode, null);
+  }
+
+  /**
+   * How the request passed the location check: CODE (show code, i.e. the live
+   * stream), WIFI (viewer IP on locationExemptIps, the show's guest WiFi) or GPS.
+   */
+  static String requestVia(Show show, Integer locationCode, String clientIp) {
     LocationCheckMethod method = show.getPreferences() == null ? null : show.getPreferences().getLocationCheckMethod();
+    boolean onShowNetwork = EvaluationContext.isLocationExempt(show, clientIp);
     if (method == LocationCheckMethod.GEO) {
-      return "GPS";
+      return onShowNetwork ? "WIFI" : "GPS";
     }
     if (method == LocationCheckMethod.CODE) {
       return "CODE";
     }
     if (method == LocationCheckMethod.GEO_OR_CODE) {
-      return locationCode != null ? "CODE" : "GPS";
+      if (locationCode != null) {
+        return "CODE";
+      }
+      return onShowNetwork ? "WIFI" : "GPS";
     }
     return null;
   }

@@ -75,6 +75,11 @@ public class Preference {
     private Set<String> blockedViewerIps;
     private Set<String> votingExemptIps;
     private Set<String> statsExcludedIps;
+    // Viewers whose public IP matches one of these rules (single address, CIDR
+    // or range, see IpMatcher) pass the GPS check without sharing location:
+    // e.g. the show's own guest WiFi, which reaches the internet through the
+    // show's public IP. Only GEO and GEO_OR_CODE read it; CODE stays code-only.
+    private Set<String> locationExemptIps;
     private NotificationPreference notificationPreferences;
     // PRD Phase 1 — beta opt-in for the experimental analytics views
     // (Audience tab Concurrent/Dwell/Returning/Regulars + future P2 work).

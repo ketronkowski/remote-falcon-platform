@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -399,6 +400,49 @@ class RulesTest {
     Decision d = new GeofenceRule().evaluate(ctxCode(showWith(codePrefs(LocationCheckMethod.GEO_OR_CODE)), 40.7128f, -74.0060f, 1111));
     assertTrue(d.denied());
     assertEquals(StatusResponse.INVALID_CODE.name(), d.reason());
+  }
+
+  // --- GeofenceRule: locationExemptIps (on-site network) ------------------
+
+  @Test
+  void geofence_allowsOnSiteNetworkWithoutCoordinates() {
+    Preference p = geoPrefs();
+    p.setLocationExemptIps(Set.of("203.0.113.7"));
+    assertFalse(new GeofenceRule().evaluate(ctx(showWith(p), "203.0.113.7", null, null)).denied());
+    // The viewer page sends 0,0 when location is denied: still allowed.
+    assertFalse(new GeofenceRule().evaluate(ctx(showWith(p), "203.0.113.7", 0.0f, 0.0f)).denied());
+  }
+
+  @Test
+  void geofence_onSiteNetworkHonoursCidr() {
+    Preference p = geoPrefs();
+    p.setLocationExemptIps(Set.of("2001:db8:1::/48"));
+    assertFalse(new GeofenceRule().evaluate(ctx(showWith(p), "2001:db8:1:5::20", null, null)).denied());
+    assertTrue(new GeofenceRule().evaluate(ctx(showWith(p), "2001:db8:2::20", null, null)).denied());
+  }
+
+  @Test
+  void geofence_otherIpsStillNeedLocation() {
+    Preference p = geoPrefs();
+    p.setLocationExemptIps(Set.of("203.0.113.7"));
+    Decision d = new GeofenceRule().evaluate(ctx(showWith(p), "203.0.113.8", null, null));
+    assertTrue(d.denied());
+    assertEquals(StatusResponse.INVALID_LOCATION.name(), d.reason());
+  }
+
+  @Test
+  void geoOrCode_onSiteNetworkAllowedWithoutCode_butWrongCodeStillDenied() {
+    Preference p = codePrefs(LocationCheckMethod.GEO_OR_CODE);
+    p.setLocationExemptIps(Set.of("1.2.3.4"));
+    assertFalse(new GeofenceRule().evaluate(ctxCode(showWith(p), null, null, null)).denied());
+    assertTrue(new GeofenceRule().evaluate(ctxCode(showWith(p), null, null, 1111)).denied());
+  }
+
+  @Test
+  void codeOnly_ignoresOnSiteNetwork() {
+    Preference p = codePrefs(LocationCheckMethod.CODE);
+    p.setLocationExemptIps(Set.of("1.2.3.4"));
+    assertTrue(new GeofenceRule().evaluate(ctxCode(showWith(p), null, null, null)).denied());
   }
 
   private static Preference geoPrefs() {

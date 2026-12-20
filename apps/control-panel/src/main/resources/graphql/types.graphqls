@@ -127,6 +127,7 @@ type Preference {
     blockedViewerIps: [String]
     votingExemptIps: [String]
     statsExcludedIps: [String]
+    locationExemptIps: [String]
     notificationPreferences: NotificationPreference
     analyticsBetaOptIn: Boolean
     wrappedPublic: Boolean

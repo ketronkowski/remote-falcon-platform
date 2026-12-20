@@ -27,4 +27,17 @@ class RequestViaTest {
     assertNull(GraphQLMutationService.requestVia(show(LocationCheckMethod.NONE), null));
     assertNull(GraphQLMutationService.requestVia(new Show(), null));
   }
+
+  @Test
+  void recordsWifiForViewersOnTheShowsOwnNetwork() {
+    Show geo = show(LocationCheckMethod.GEO);
+    geo.getPreferences().setLocationExemptIps(java.util.Set.of("203.0.113.7"));
+    assertEquals("WIFI", GraphQLMutationService.requestVia(geo, null, "203.0.113.7"));
+    assertEquals("GPS", GraphQLMutationService.requestVia(geo, null, "198.51.100.1"));
+
+    Show geoOrCode = show(LocationCheckMethod.GEO_OR_CODE);
+    geoOrCode.getPreferences().setLocationExemptIps(java.util.Set.of("203.0.113.7"));
+    assertEquals("WIFI", GraphQLMutationService.requestVia(geoOrCode, null, "203.0.113.7"));
+    assertEquals("CODE", GraphQLMutationService.requestVia(geoOrCode, 1234, "203.0.113.7"));
+  }
 }

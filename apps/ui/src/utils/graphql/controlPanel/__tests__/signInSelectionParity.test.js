@@ -55,6 +55,7 @@ describe('SIGN_IN / VERIFY_MFA selection parity', () => {
       'preferences.dailyVoteLimit',
       'preferences.votingExemptIps',
       'preferences.statsExcludedIps',
+      'preferences.locationExemptIps',
       'preferences.blockedViewerIps',
       'preferences.additionalGpsLocations',
       'categories.name',
