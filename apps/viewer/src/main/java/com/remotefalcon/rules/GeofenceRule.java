@@ -19,6 +19,8 @@ import java.util.List;
  *   <li>GEO_OR_CODE: allows a viewer who entered the right code from anywhere
  *   (e.g. watching a live stream), otherwise falls back to the GEO check.</li>
  * </ul>
+ * When the check is on, a viewer whose IP is on {@code locationExemptIps}
+ * (e.g. free WiFi at the show) is allowed without GPS or a code.
  * Skips when the check is off. The code is compared here rather than in the
  * browser, and the viewer getShow projection leaves it out. When the daily code
  * is configured ({@link DailyCode}), today's code replaces the fixed one.
@@ -40,6 +42,12 @@ public final class GeofenceRule implements Rule {
   public Decision evaluate(EvaluationContext ctx) {
     var preferences = ctx.show().getPreferences();
     LocationCheckMethod method = preferences.getLocationCheckMethod();
+    if (method == null || method == LocationCheckMethod.NONE) {
+      return Decision.skip();
+    }
+    if (ctx.locationExempt()) {
+      return Decision.allow();
+    }
     if (method == LocationCheckMethod.CODE) {
       return codeMatches(ctx, preferences)
           ? Decision.allow()

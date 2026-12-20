@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import com.remotefalcon.library.enums.LocationCheckMethod;
 import com.remotefalcon.library.models.Preference;
 import com.remotefalcon.library.quarkus.entity.Show;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class RequestViaTest {
@@ -26,5 +27,18 @@ class RequestViaTest {
     assertEquals("GPS", GraphQLMutationService.requestVia(show(LocationCheckMethod.GEO_OR_CODE), null));
     assertNull(GraphQLMutationService.requestVia(show(LocationCheckMethod.NONE), null));
     assertNull(GraphQLMutationService.requestVia(new Show(), null));
+  }
+
+  @Test
+  void recordsIpForALocationExemptIp() {
+    Show geo = show(LocationCheckMethod.GEO);
+    geo.getPreferences().setLocationExemptIps(Set.of("203.0.113.9"));
+    assertEquals("IP", GraphQLMutationService.requestVia(geo, null, "203.0.113.9"));
+    assertEquals("GPS", GraphQLMutationService.requestVia(geo, null, "198.51.100.1"));
+    assertEquals("IP", GraphQLMutationService.requestVia(geo, 1234, "203.0.113.9"));
+
+    Show off = show(LocationCheckMethod.NONE);
+    off.getPreferences().setLocationExemptIps(Set.of("203.0.113.9"));
+    assertNull(GraphQLMutationService.requestVia(off, null, "203.0.113.9"));
   }
 }

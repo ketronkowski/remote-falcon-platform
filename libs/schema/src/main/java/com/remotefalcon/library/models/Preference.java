@@ -75,6 +75,10 @@ public class Preference {
     private Set<String> blockedViewerIps;
     private Set<String> votingExemptIps;
     private Set<String> statsExcludedIps;
+    // IPs (single, CIDR or range) that pass the location check without GPS or
+    // a code, e.g. the public IP of free WiFi offered at the show. Requests
+    // from them are recorded with via=IP. Never sent to viewers.
+    private Set<String> locationExemptIps;
     private NotificationPreference notificationPreferences;
     // PRD Phase 1 — beta opt-in for the experimental analytics views
     // (Audience tab Concurrent/Dwell/Returning/Regulars + future P2 work).

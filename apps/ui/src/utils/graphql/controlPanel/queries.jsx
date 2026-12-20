@@ -62,6 +62,7 @@ export const SIGN_IN = gql`
         dailyVoteLimit
         votingExemptIps
         statsExcludedIps
+        locationExemptIps
         additionalGpsLocations {
           latitude
           longitude
@@ -208,6 +209,7 @@ export const VERIFY_MFA = gql`
         dailyVoteLimit
         votingExemptIps
         statsExcludedIps
+        locationExemptIps
         additionalGpsLocations {
           latitude
           longitude
@@ -357,6 +359,7 @@ export const GET_SHOW = gql`
         dailyVoteLimit
         votingExemptIps
         statsExcludedIps
+        locationExemptIps
         additionalGpsLocations {
           latitude
           longitude
@@ -491,6 +494,7 @@ export const GET_SHOW_DASHBOARD_POLL = gql`
         dailyVoteLimit
         votingExemptIps
         statsExcludedIps
+        locationExemptIps
         additionalGpsLocations {
           latitude
           longitude

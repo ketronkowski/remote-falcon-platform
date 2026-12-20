@@ -108,6 +108,7 @@ type Preference {
   lastVoteCountedAt: DateTime
   locationCheckMethod: LocationCheckMethod
   locationCode: Int
+  locationExemptIps: [String]
   makeItSnow: Boolean
   managePsa: Boolean
   nightlyPlayLimit: Int

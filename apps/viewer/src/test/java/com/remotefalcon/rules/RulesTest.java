@@ -409,4 +409,38 @@ class RulesTest {
     p.setAllowedRadius(0.1f);
     return p;
   }
+
+  // Free WiFi at the show: its public IP passes the location check with no GPS or code.
+  @Test
+  void geofence_allowsLocationExemptIpWithoutGpsOrCode() {
+    Preference geo = geoPrefs();
+    geo.setLocationExemptIps(new HashSet<>(List.of("203.0.113.0/24")));
+    assertEquals(Decision.Outcome.ALLOW,
+        new GeofenceRule().evaluate(ctx(showWith(geo), "203.0.113.9", null, null)).outcome());
+    assertEquals(StatusResponse.INVALID_LOCATION.name(),
+        new GeofenceRule().evaluate(ctx(showWith(geo), "198.51.100.9", null, null)).reason());
+
+    Preference code = new Preference();
+    code.setLocationCheckMethod(LocationCheckMethod.CODE);
+    code.setLocationCode(1234);
+    code.setLocationExemptIps(new HashSet<>(List.of("203.0.113.9")));
+    assertEquals(Decision.Outcome.ALLOW,
+        new GeofenceRule().evaluate(ctx(showWith(code), "203.0.113.9")).outcome());
+    assertTrue(new GeofenceRule().evaluate(ctx(showWith(code), "203.0.113.10")).denied());
+  }
+
+  @Test
+  void geofence_exemptIpStillSkipsWhenCheckIsOff() {
+    Preference p = new Preference();
+    p.setLocationCheckMethod(LocationCheckMethod.NONE);
+    p.setLocationExemptIps(new HashSet<>(List.of("203.0.113.9")));
+    assertEquals(Decision.Outcome.SKIP,
+        new GeofenceRule().evaluate(ctx(showWith(p), "203.0.113.9")).outcome());
+  }
+
+  @Test
+  void locationExempt_falseWithNoListOrNoPreferences() {
+    assertFalse(ctx(showWith(new Preference()), "203.0.113.9").locationExempt());
+    assertFalse(ctx(new Show(), "203.0.113.9").locationExempt());
+  }
 }
